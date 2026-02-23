@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SEREMIS Maule — Sistema de Reportería</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
@@ -185,6 +186,27 @@ header{
 .kpi-name{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;}
 .kpi-delta{font-family:'JetBrains Mono',monospace;font-size:9px;margin-top:4px;color:var(--accent3);}
 
+/* ── PERIOD BAR ── */
+.period-bar{
+  display:flex;align-items:center;gap:10px;
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:9px 16px;margin-bottom:12px;flex-wrap:wrap;
+}
+.period-bar-label{font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;}
+.period-chips{display:flex;gap:5px;}
+.p-chip{
+  padding:5px 14px;border-radius:20px;border:1px solid var(--border);
+  font-size:11px;font-weight:600;color:var(--text2);background:var(--bg3);
+  cursor:pointer;transition:all .15s;font-family:'JetBrains Mono',monospace;
+}
+.p-chip:hover{border-color:var(--accent2);color:var(--accent2);}
+.p-chip.active{background:var(--accent2);border-color:var(--accent2);color:#fff;}
+.period-range-display{
+  font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);
+  margin-left:auto;background:var(--bg3);border:1px solid var(--border);
+  padding:4px 10px;border-radius:6px;white-space:nowrap;
+}
+
 /* ── FILTERS ── */
 .filters{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
 .filter-label{font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;}
@@ -347,6 +369,204 @@ header{
 /* ── Responsive ── */
 @media(max-width:1100px){.detail-body{grid-template-columns:1fr 1fr;}.kpi-row{grid-template-columns:repeat(3,1fr);}}
 @media(max-width:768px){.container{padding:14px;}header{padding:0 14px;}.kpi-row{grid-template-columns:repeat(2,1fr);}.seremis-grid{grid-template-columns:1fr;}.type-selector{grid-template-columns:repeat(2,1fr);}}
+/* ── STATS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:26px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:18px 22px;display:flex;align-items:center;gap:16px;
+  transition:border-color .2s;}
+.stat-card:hover{border-color:rgba(58,123,213,.3);}
+.stat-icon{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;
+  justify-content:center;font-size:22px;flex-shrink:0;}
+.stat-val{font-family:'DM Serif Display',serif;font-size:32px;line-height:1;}
+.stat-label{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;margin-top:3px;}
+
+/* ── FILTERS ── */
+.filters-row{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.filter-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.f-chip{padding:5px 14px;border-radius:20px;border:1px solid var(--border);
+  font-size:11px;font-weight:600;color:var(--t2);background:var(--bg3);
+  cursor:pointer;transition:all .15s;}
+.f-chip:hover{border-color:var(--a2);color:var(--a2);}
+.f-chip.active{background:var(--a2);border-color:var(--a2);color:#fff;}
+.f-chip.pend-chip.active{background:var(--accent);border-color:var(--accent);color:#000;}
+.search-wrap{position:relative;}
+.search-input{background:var(--bg3);border:1px solid var(--border);border-radius:9px;
+  padding:7px 14px 7px 34px;font-size:11px;color:var(--text);font-family:'DM Sans',sans-serif;
+  width:220px;outline:none;transition:border-color .15s;}
+.search-input:focus{border-color:var(--a2);}
+.search-input::placeholder{color:var(--t3);}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none;}
+
+/* ── TABLE ── */
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.table-head-bar{padding:14px 20px;background:var(--bg2);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.table-head-title{font-size:13px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:7px;}
+.table-count{font-size:10px;color:var(--t3);background:var(--bg3);
+  padding:2px 9px;border-radius:10px;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;}
+th{padding:9px 18px;text-align:left;font-size:9px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.08em;color:var(--t3);
+  border-bottom:1px solid var(--border);background:var(--bg3);white-space:nowrap;}
+td{padding:13px 18px;font-size:11px;color:var(--t2);
+  border-bottom:1px solid rgba(30,45,69,.6);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.018);cursor:pointer;}
+.td-name{color:var(--text)!important;font-weight:600;font-size:12px!important;}
+.td-rut{font-family:'JetBrains Mono',monospace;font-size:10px!important;color:var(--t3)!important;margin-top:2px;}
+.td-cargo{color:var(--text)!important;font-size:11px!important;}
+.td-grado{font-size:10px!important;color:var(--t3)!important;}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap;}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;
+  background:currentColor;opacity:.75;}
+.badge-pend{background:rgba(232,160,58,.15);color:var(--accent);border:1px solid rgba(232,160,58,.3);}
+.badge-apro{background:rgba(46,196,165,.12);color:var(--a3);border:1px solid rgba(46,196,165,.3);}
+.tipo-tag{background:var(--bg3);border:1px solid var(--border);
+  padding:2px 9px;border-radius:5px;font-size:10px;color:var(--t2);}
+.seremi-tag{background:rgba(58,123,213,.1);border:1px solid rgba(58,123,213,.2);
+  padding:2px 9px;border-radius:5px;font-size:10px;color:var(--a2);white-space:nowrap;}
+
+/* ── ACTION BUTTONS ── */
+.action-row{display:flex;gap:5px;align-items:center;}
+.ab{padding:5px 10px;border-radius:7px;font-size:10px;font-weight:700;
+  cursor:pointer;border:1px solid;transition:all .18s;font-family:'DM Sans',sans-serif;
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+.ab-ver{background:var(--bg3);color:var(--t2);border-color:var(--border);}
+.ab-ver:hover{background:var(--a2);color:#fff;border-color:var(--a2);}
+.ab-vb{background:rgba(46,196,165,.15);color:var(--a3);border-color:rgba(46,196,165,.4);}
+.ab-vb:hover{background:var(--a3);color:#0b0f1a;}
+
+/* ── EMPTY STATE ── */
+.empty-state{padding:60px 20px;text-align:center;color:var(--t3);}
+.empty-icon{font-size:40px;margin-bottom:12px;}
+.empty-title{font-size:14px;color:var(--t2);margin-bottom:5px;}
+.empty-sub{font-size:11px;}
+
+/* ── MODAL OVERLAY ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);
+  z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.overlay.open{display:flex;}
+.cbadge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap;}
+.cbadge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.75;}
+.cpend{background:rgba(232,160,58,.15);color:var(--accent);border:1px solid rgba(232,160,58,.3);}
+.capro{background:rgba(46,196,165,.12);color:var(--accent3);border:1px solid rgba(46,196,165,.3);}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:18px;
+  width:680px;max-width:96vw;max-height:90vh;display:flex;flex-direction:column;
+  box-shadow:0 40px 80px rgba(0,0,0,.55);}
+.modal-lg{width:720px;}
+.modal-hd{padding:20px 26px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.modal-title{font-family:'DM Serif Display',serif;font-size:18px;color:var(--text);}
+.modal-close{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);
+  background:var(--bg3);color:var(--t2);font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.modal-close:hover{border-color:var(--danger);color:var(--danger);}
+.modal-body{padding:22px 26px;overflow-y:auto;flex:1;}
+.modal-ft{padding:16px 26px;border-top:1px solid var(--border);
+  display:flex;justify-content:flex-end;gap:10px;flex-shrink:0;}
+.btn-cancel{padding:9px 20px;border-radius:9px;border:1px solid var(--border);
+  background:transparent;color:var(--t2);font-size:12px;font-weight:600;
+  cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;}
+.btn-cancel:hover{border-color:var(--t2);}
+.btn-save{padding:9px 22px;border-radius:9px;background:var(--a2);border:none;
+  color:#fff;font-size:12px;font-weight:600;cursor:pointer;
+  font-family:'DM Sans',sans-serif;transition:all .2s;}
+.btn-save:hover{background:#2d65bb;}
+.btn-save-green{background:var(--a3);color:#0b0f1a;}
+.btn-save-green:hover{background:#28b096;}
+
+/* ── FORM ── */
+.msec{margin-bottom:20px;}
+.msec-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--a2);margin-bottom:12px;padding-bottom:8px;
+  border-bottom:1px solid var(--border);}
+.frow{display:grid;gap:12px;margin-bottom:12px;}
+.frow-2{grid-template-columns:1fr 1fr;}
+.frow-3{grid-template-columns:1fr 1fr 1fr;}
+.frow-1{grid-template-columns:1fr;}
+.fgroup{display:flex;flex-direction:column;gap:5px;}
+.flabel{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--t3);}
+.finput,.fselect,.ftextarea{background:var(--bg3);border:1px solid var(--border);
+  border-radius:9px;padding:9px 13px;font-size:12px;color:var(--text);
+  font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s;width:100%;}
+.finput:focus,.fselect:focus,.ftextarea:focus{border-color:var(--a2);}
+.finput::placeholder,.ftextarea::placeholder{color:var(--t3);}
+.ftextarea{resize:vertical;min-height:70px;}
+.fselect{appearance:none;cursor:pointer;}
+.upload-zone{background:var(--bg3);border:2px dashed var(--border);border-radius:11px;
+  padding:24px;text-align:center;cursor:pointer;transition:border-color .2s;}
+.upload-zone:hover{border-color:var(--a2);}
+.upload-icon{font-size:32px;margin-bottom:8px;}
+.upload-text{font-size:12px;color:var(--t2);}
+.upload-sub{font-size:10px;color:var(--t3);margin-top:5px;}
+.upload-note{margin-top:10px;background:rgba(58,123,213,.08);border:1px solid rgba(58,123,213,.2);
+  border-radius:6px;padding:6px 12px;font-size:10px;color:var(--a2);display:inline-block;}
+
+/* ── DETAIL MODAL ── */
+.det-hd{padding:20px 26px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;}
+.det-name{font-family:'DM Serif Display',serif;font-size:20px;color:var(--text);}
+.det-sub{font-size:11px;color:var(--t3);margin-top:4px;}
+.det-hd-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.det-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px;}
+.det-field{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:11px 15px;}
+.det-flabel{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin-bottom:4px;}
+.det-fval{font-size:12px;color:var(--text);font-weight:500;line-height:1.4;}
+.det-full{grid-column:1/-1;}
+
+/* ── VB PANEL ── */
+.vb-panel{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px 22px;}
+.vb-title{font-size:11px;font-weight:700;color:var(--text);margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;}
+.vb-step{display:flex;align-items:flex-start;gap:14px;padding:12px 0;}
+.vb-step+.vb-step{border-top:1px solid var(--border);}
+.vb-connector{display:flex;flex-direction:column;align-items:center;gap:0;}
+.vb-dot{width:34px;height:34px;border-radius:50%;border:2px solid;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .3s;}
+.vb-dot.done{border-color:var(--a3);background:rgba(46,196,165,.12);}
+.vb-dot.waiting{border-color:var(--border);background:var(--bg3);}
+.vb-info{flex:1;}
+.vb-role{font-size:12px;font-weight:600;color:var(--text);}
+.vb-desc{font-size:10px;color:var(--t3);margin-top:2px;}
+.vb-date{font-family:'JetBrains Mono',monospace;font-size:10px;
+  margin-left:auto;white-space:nowrap;padding-top:2px;}
+.vb-date.done-date{color:var(--a3);}
+.vb-date.wait-date{color:var(--t3);}
+
+/* ── VB ACTION BOX ── */
+.vb-action-box{margin-top:18px;background:rgba(46,196,165,.05);
+  border:1px solid rgba(46,196,165,.2);border-radius:11px;padding:18px 20px;}
+.vb-action-title{font-size:12px;font-weight:600;color:var(--a3);margin-bottom:14px;
+  display:flex;align-items:center;gap:7px;}
+.vb-action-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.btn-vb-confirm{padding:12px 28px;background:var(--a3);border:none;border-radius:10px;
+  color:#0b0f1a;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;
+  cursor:pointer;transition:all .2s;letter-spacing:.01em;}
+.btn-vb-confirm:hover{background:#28b096;transform:translateY(-1px);box-shadow:0 6px 20px rgba(46,196,165,.3);}
+.vb-action-note{font-size:11px;color:var(--t3);}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:26px;right:26px;padding:12px 20px;border-radius:10px;
+  font-size:12px;font-weight:600;color:#fff;z-index:999;
+  animation:slideup .3s ease;box-shadow:0 8px 24px rgba(0,0,0,.3);}
+@keyframes slideup{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* === FIN CONTRATACIONES === */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);
+  z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.overlay.open{display:flex;}
+.cbadge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap;}
+.cbadge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.75;}
+.cpend{background:rgba(232,160,58,.15);color:var(--accent);border:1px solid rgba(232,160,58,.3);}
+.capro{background:rgba(46,196,165,.12);color:var(--accent3);border:1px solid rgba(46,196,165,.3);}
 </style>
 </head>
 <body>
@@ -409,6 +629,7 @@ header{
   <!-- Admin tab nav -->
   <div class="tab-nav" id="adminTabs" style="display:none">
     <div class="tab-btn active" onclick="switchTab('dashboard',this)">📊 Dashboard</div>
+    <div class="tab-btn" onclick="switchTab('contrataciones',this)">📋 Contrataciones <span id="vbBadge" style="display:none;background:var(--accent);color:#0b0f1a;border-radius:10px;padding:1px 7px;font-size:9px;font-weight:700;margin-left:3px">0</span></div>
     <div class="tab-btn" onclick="switchTab('usuarios',this)">👥 Usuarios y SEREMIs</div>
   </div>
 
@@ -439,6 +660,18 @@ header{
         <button class="btn btn-primary" onclick="openNewRecord()">+ Nuevo Registro</button>
         <div class="vdivider"></div>
         <span style="font-size:10px;color:var(--text3)">PDF individual disponible en cada tarjeta</span>
+      </div>
+
+      <!-- PERIOD BAR -->
+      <div class="period-bar" id="periodBar">
+        <span class="period-bar-label">Período</span>
+        <div class="period-chips">
+          <div class="p-chip" data-months="1" onclick="filterPeriod(this)">1 mes</div>
+          <div class="p-chip" data-months="3" onclick="filterPeriod(this)">3 meses</div>
+          <div class="p-chip" data-months="6" onclick="filterPeriod(this)">6 meses</div>
+          <div class="p-chip active" data-months="12" onclick="filterPeriod(this)">1 año</div>
+        </div>
+        <div class="period-range-display" id="periodRangeDisplay">—</div>
       </div>
 
       <!-- FILTERS (solo admin) -->
@@ -532,6 +765,75 @@ header{
     </div>
   </div>
 
+
+  <!-- TAB: CONTRATACIONES -->
+  <div class="tab-content" id="tab-contrataciones">
+    <div class="container">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+        <div>
+          <div class="section-title">Contrataciones Nuevas</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:4px">Solicitudes de contratación · Requieren Visto Bueno del Administrador Regional</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-success" onclick="exportContratExcel()">⬇ Excel</button>
+          <button class="btn btn-primary" onclick="openModalNueva()">+ Nueva Contratación</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(58,123,213,.15)">📋</div>
+          <div><div class="stat-val" id="cStatTotal">0</div><div class="stat-label">Total solicitudes</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(232,160,58,.15)">⏳</div>
+          <div><div class="stat-val" id="cStatPend" style="color:var(--accent)">0</div><div class="stat-label">Pendientes de VB</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(46,196,165,.12)">✅</div>
+          <div><div class="stat-val" id="cStatApro" style="color:var(--accent3)">0</div><div class="stat-label">Aprobadas</div></div>
+        </div>
+      </div>
+
+      <!-- Filtros + búsqueda -->
+      <div class="filters-row">
+        <div class="filter-chips" id="cFilterChips">
+          <div class="f-chip active" data-f="todos"    onclick="cFilterBy(this)">Todas</div>
+          <div class="f-chip pend-chip" data-f="Pendiente" onclick="cFilterBy(this)">⏳ Pendiente VB</div>
+          <div class="f-chip" data-f="Aprobada"  onclick="cFilterBy(this)">✅ Aprobadas</div>
+        </div>
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" type="text" id="cSearch"
+            placeholder="Buscar nombre, RUT, cargo..."
+            oninput="cRenderTable()">
+        </div>
+      </div>
+
+      <!-- Tabla -->
+      <div class="table-wrap">
+        <div class="table-head-bar">
+          <div class="table-head-title">
+            📋 Solicitudes de Contratación
+            <span class="table-count" id="cTableCount">0 registros</span>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Nombre / RUT</th><th>Cargo · Grado</th><th>Tipo</th>
+                <th>SEREMI</th><th>Período</th><th>Monto mensual</th><th>Estado</th><th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="cTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TAB: USUARIOS (solo admin) -->
   <div class="tab-content" id="tab-usuarios">
     <div class="container">
@@ -543,6 +845,111 @@ header{
         <button class="btn btn-primary" onclick="openAddUser()">+ Agregar Usuario</button>
       </div>
       <div class="admin-users-grid" id="adminUsersGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL — NUEVA CONTRATACIÓN
+══════════════════════════════════════ -->
+<div class="overlay" id="overlayNueva" onclick="outsideClose(event,'overlayNueva')">
+  <div class="modal" style="background:var(--card);border-radius:18px;width:680px;max-width:96vw;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 40px 80px rgba(0,0,0,.55)">
+    <div style="padding:20px 26px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+      <div style="font-family:'DM Serif Display',serif;font-size:18px;color:var(--text)">Nueva Solicitud de Contratación</div>
+      <button class="detail-close" onclick="closeModal('overlayNueva')">×</button>
+    </div>
+    <div class="modal-body" style="overflow-y:auto;flex:1;padding:22px 26px">
+      <div id="cAdminSeremiField" style="display:none;margin-bottom:16px">
+        <div class="form-group">
+          <label class="form-label">SEREMI Solicitante *</label>
+          <select class="form-select" id="cFSeremi"><option value="">Seleccionar SEREMI...</option></select>
+        </div>
+      </div>
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent2);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)">👤 Persona a contratar</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+        <div class="form-group"><label class="form-label">Nombre completo *</label><input type="text" class="form-input" id="cFNombre" placeholder="Nombre y apellidos"></div>
+        <div class="form-group"><label class="form-label">RUT *</label><input type="text" class="form-input" id="cFRut" placeholder="12.345.678-9"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+        <div class="form-group"><label class="form-label">Cargo / Función *</label><input type="text" class="form-input" id="cFCargo" placeholder="Ej: Profesional Sectorial..."></div>
+        <div class="form-group"><label class="form-label">Grado / Nivel</label><input type="text" class="form-input" id="cFGrado" placeholder="Ej: Grado 10, Nivel 3..."></div>
+      </div>
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent2);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)">📄 Datos del contrato</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px">
+        <div class="form-group"><label class="form-label">Tipo *</label>
+          <select class="form-select" id="cFTipo">
+            <option>Honorarios</option><option>Contrata</option><option>Planta</option>
+            <option>Código del Trabajo</option><option>Reemplazo</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Fecha inicio *</label><input type="date" class="form-input" id="cFInicio"></div>
+        <div class="form-group"><label class="form-label">Fecha término *</label><input type="date" class="form-input" id="cFTermino"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+        <div class="form-group"><label class="form-label">Monto mensual bruto ($) *</label><input type="text" class="form-input" id="cFMonto" placeholder="Ej: 1.500.000"></div>
+        <div class="form-group"><label class="form-label">Financiamiento</label>
+          <select class="form-select" id="cFFinanc">
+            <option>Presupuesto SEREMI</option><option>Transferencia GORE</option>
+            <option>Programa sectorial</option><option>Otro</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:20px">
+        <label class="form-label">Justificación / Descripción de funciones *</label>
+        <textarea class="form-textarea" id="cFJust" style="min-height:72px" placeholder="Describe las funciones y por qué se requiere esta contratación..."></textarea>
+      </div>
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent2);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)">📎 Documentos adjuntos</div>
+      <div style="background:var(--bg3);border:2px dashed var(--border);border-radius:10px;padding:22px;text-align:center">
+        <div style="font-size:28px;margin-bottom:8px">📄</div>
+        <div style="font-size:12px;color:var(--text2)">Arrastra archivos o <span style="color:var(--accent2)">haz clic para seleccionar</span></div>
+        <div style="font-size:10px;color:var(--text3);margin-top:5px">PDF, DOCX · Máx. 10 MB · Currículum, certificados, resolución</div>
+        <div style="margin-top:10px;background:rgba(58,123,213,.08);border:1px solid rgba(58,123,213,.2);border-radius:6px;padding:6px 12px;font-size:10px;color:var(--accent2);display:inline-block">🔒 Carga de archivos disponible en versión backend (iPage)</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('overlayNueva')">Cancelar</button>
+      <button class="btn-save" onclick="cGuardar()">📤 Enviar al Administrador</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL — DETALLE CONTRATACIÓN + VB
+══════════════════════════════════════ -->
+<div class="overlay" id="overlayDetalle" onclick="outsideClose(event,'overlayDetalle')">
+  <div class="modal" style="background:var(--card);border-radius:18px;width:720px;max-width:96vw;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 40px 80px rgba(0,0,0,.55);padding:0;overflow:hidden">
+    <div style="padding:20px 26px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-shrink:0">
+      <div>
+        <div style="font-family:'DM Serif Display',serif;font-size:19px;color:var(--text)" id="cDetNombre">—</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px" id="cDetSub">—</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+        <div id="cDetBadge"></div>
+        <button class="detail-close" onclick="closeModal('overlayDetalle')">×</button>
+      </div>
+    </div>
+    <div class="modal-body" style="overflow-y:auto;flex:1;padding:22px 26px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px" id="cDetFields"></div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px 22px">
+        <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:16px">✅ Flujo de Visto Bueno</div>
+        <div style="display:flex;align-items:flex-start;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)">
+          <div style="width:34px;height:34px;border-radius:50%;border:2px solid var(--accent3);background:rgba(46,196,165,.12);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">📤</div>
+          <div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--text)">SEREMI solicitante</div><div style="font-size:10px;color:var(--text3);margin-top:2px" id="cDetVbSeremiDesc">—</div></div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent3);white-space:nowrap" id="cDetVbSeremiDate">—</div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:14px;padding:12px 0">
+          <div style="width:34px;height:34px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;transition:all .3s" id="cDetVbAdminDot">⏳</div>
+          <div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--text)">Administrador Regional</div><div style="font-size:10px;color:var(--text3);margin-top:2px" id="cDetVbAdminDesc">Pendiente de Visto Bueno</div></div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;white-space:nowrap" id="cDetVbAdminDate" style="color:var(--text3)">—</div>
+        </div>
+      </div>
+      <div id="cVbActionBox" style="display:none;margin-top:18px;background:rgba(46,196,165,.05);border:1px solid rgba(46,196,165,.2);border-radius:11px;padding:18px 20px">
+        <div style="font-size:12px;font-weight:600;color:var(--accent3);margin-bottom:14px">⏳ Esta solicitud requiere tu Visto Bueno</div>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <button onclick="cDarVB()" style="padding:12px 28px;background:var(--accent3);border:none;border-radius:10px;color:#0b0f1a;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s">✅ Dar Visto Bueno — Aprobar contratación</button>
+          <span style="font-size:11px;color:var(--text3)">El estado cambiará a <strong style="color:var(--accent3)">Aprobada</strong></span>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -844,25 +1251,25 @@ let USERS = [
 //  SEREMIS DATA
 // ═══════════════════════════════════════════════════════
 let SD = [
-  {id:'salud',sector:'salud',nombre:'SEREMI de Salud',c1:'#e85454',c2:'#c93a3a',visitas:8,contactos:52,prensa:17,proyectos:5,comunas:['Talca','Curicó','Linares','Molina','Cauquenes'],descripProyectos:[{title:'Plan Salud Mental Post-Pandemia',meta:'Ago. 2025',estado:'En ejecución'},{title:'Red Urgencias Rurales Maule Sur',meta:'Dic. 2025',estado:'Licitación'},{title:'Vacunación Bivalente Adulto Mayor',meta:'Continuo',estado:'Activo'}],nudos:[{title:'Déficit de médicos especialistas',desc:'Faltan 18 especialistas. Concursos desiertos por 3 períodos.',urgencia:'Alta'},{title:'Lista de espera GES crítica',desc:'Tiempo promedio oncología supera 120 días.',urgencia:'Alta'}],temas:[{tema:'Salud mental rural',prioridad:'Alta'},{tema:'Telemedicina en comunas alejadas',prioridad:'Media'}],agenda:[{fecha:'2025-03-15',texto:'Lanzamiento Centro Salud Mental, Talca',cat:'Inauguración'},{fecha:'2025-04-10',texto:'Campaña vacunación invierno',cat:'Campaña'}],prensaItems:[{titular:'SEREMI Salud anuncia nuevo CESFAM en Curepto',medio:'El Centro',tono:'pos',fecha:'2025-02-12'},{titular:'Alertan por aumento de casos respiratorios',medio:'La Prensa Austral',tono:'neu',fecha:'2025-02-08'}]},
-  {id:'educacion',sector:'educacion',nombre:'SEREMI de Educación',c1:'#3a7bd5',c2:'#2a5ea8',visitas:11,contactos:78,prensa:21,proyectos:7,comunas:['Talca','Curicó','Linares','Parral','San Clemente'],descripProyectos:[{title:'Inclusión Digital Escolar',meta:'Jun. 2025',estado:'En ejecución'},{title:'Mejoramiento 12 Escuelas',meta:'Nov. 2025',estado:'En ejecución'}],nudos:[{title:'Baja matrícula comunas rurales',desc:'Riesgo cierre 4 escuelas.',urgencia:'Alta'},{title:'Déficit docente Matemáticas',desc:'Concursos sin postulantes.',urgencia:'Media'}],temas:[{tema:'Educación técnica dual',prioridad:'Alta'},{tema:'Conectividad escolar rural',prioridad:'Alta'}],agenda:[{fecha:'2025-03-03',texto:'Inicio año escolar — operativo matrícula tardía',cat:'Operativo'},{fecha:'2025-05-20',texto:'Feria vocacional EMTP, Curicó',cat:'Evento'}],prensaItems:[{titular:'Nuevo equipamiento tecnológico para 40 escuelas rurales',medio:'Maule Noticias',tono:'pos',fecha:'2025-02-15'},{titular:'Critican burocracia en subvenciones',medio:'El Radar',tono:'neg',fecha:'2025-02-10'}]},
-  {id:'obras',sector:'obras',nombre:'SEREMI MOP',c1:'#f59e0b',c2:'#d97706',visitas:6,contactos:41,prensa:14,proyectos:9,comunas:['Talca','Linares','Constitución','Retiro','Colbún'],descripProyectos:[{title:'Pavimentación Ruta M-60',meta:'Jun. 2025',estado:'Licitación'},{title:'Plan Borde Costero Constitución',meta:'Dic. 2025',estado:'Diseño'}],nudos:[{title:'Retraso licitación por impugnaciones',desc:'Obras Ruta M-46. Retraso 4 meses.',urgencia:'Media'}],temas:[{tema:'Conectividad vial costera',prioridad:'Alta'}],agenda:[{fecha:'2025-04-01',texto:'Inicio obras pavimentación M-60',cat:'Inicio Obras'},{fecha:'2025-06-15',texto:'Inauguración paso bajo nivel Linares',cat:'Inauguración'}],prensaItems:[{titular:'MOP acelera trabajos en rutas afectadas por lluvias',medio:'La Prensa Austral',tono:'pos',fecha:'2025-02-11'}]},
-  {id:'agricultura',sector:'agricultura',nombre:'SEREMI Agricultura',c1:'#22c55e',c2:'#16a34a',visitas:9,contactos:63,prensa:12,proyectos:6,comunas:['Talca','San Javier','Constitución','Maule','Curepto'],descripProyectos:[{title:'Apoyo Pequeños Agricultores Sequía',meta:'Jun. 2025',estado:'Activo'},{title:'Reconversión Fruticultura Secano',meta:'Dic. 2025',estado:'Formulación'}],nudos:[{title:'Crisis hídrica secano costero',desc:'Déficit hídrico severo en 3 comunas.',urgencia:'Alta'},{title:'Merma productiva cereales',desc:'Pérdidas del 30-45% en trigo y maíz.',urgencia:'Alta'}],temas:[{tema:'Seguro agrícola y cambio climático',prioridad:'Alta'},{tema:'Riego eficiente para pequeños productores',prioridad:'Media'}],agenda:[{fecha:'2025-03-20',texto:'Entrega kits de riego INDAP',cat:'Entrega'},{fecha:'2025-05-15',texto:'Feria Agrícola Regional, Talca',cat:'Evento'}],prensaItems:[{titular:'Gobierno entrega bonos de emergencia a agricultores',medio:'AgriMaule',tono:'pos',fecha:'2025-02-14'},{titular:'Pequeños productores denuncian trabas INDAP',medio:'El Centro',tono:'neg',fecha:'2025-02-07'}]},
-  {id:'vivienda',sector:'vivienda',nombre:'SEREMI Vivienda',c1:'#8b5cf6',c2:'#6d28d9',visitas:5,contactos:38,prensa:9,proyectos:4,comunas:['Talca','Curicó','Linares','Maule'],descripProyectos:[{title:'DS49 — Condominios Sociales Talca',meta:'Dic. 2025',estado:'Construcción'}],nudos:[{title:'Listas de espera DS49 críticas',desc:'4.200 familias en lista. Sin nuevos llamados.',urgencia:'Alta'}],temas:[{tema:'Vivienda social en zonas de riesgo',prioridad:'Alta'}],agenda:[{fecha:'2025-04-10',texto:'Entrega 80 viviendas DS49, Curicó',cat:'Entrega Viviendas'}],prensaItems:[{titular:'SEREMI Vivienda anuncia 200 soluciones habitacionales',medio:'Maule Noticias',tono:'pos',fecha:'2025-02-13'}]},
-  {id:'transporte',sector:'transporte',nombre:'SEREMI Transporte',c1:'#06b6d4',c2:'#0891b2',visitas:4,contactos:25,prensa:6,proyectos:3,comunas:['Talca','Curicó','Linares'],descripProyectos:[{title:'Plan Movilidad Urbana Talca',meta:'Jun. 2025',estado:'Diseño'}],nudos:[{title:'Déficit cobertura rural',desc:'12 recorridos suspendidos.',urgencia:'Media'}],temas:[{tema:'Electromovilidad en flotas regionales',prioridad:'Media'}],agenda:[{fecha:'2025-06-01',texto:'Licitación transporte público Talca',cat:'Licitación'}],prensaItems:[{titular:'Se estudia nuevo corredor de transporte en Talca',medio:'El Centro',tono:'neu',fecha:'2025-02-09'}]},
-  {id:'bienes',sector:'bienes',nombre:'SEREMI Bienes Nacionales',c1:'#ec4899',c2:'#db2777',visitas:3,contactos:19,prensa:5,proyectos:2,comunas:['Talca','San Javier','Constitución'],descripProyectos:[{title:'Catastro Propiedades Fiscales Costeras',meta:'Sep. 2025',estado:'En ejecución'}],nudos:[{title:'Ocupación ilegal en playas',desc:'Aumento en temporada estival.',urgencia:'Media'}],temas:[{tema:'Playas de uso público',prioridad:'Normal'}],agenda:[{fecha:'2025-05-10',texto:'Entrega escrituras Comunidades Pehuenche',cat:'Entrega Títulos'}],prensaItems:[{titular:'Bienes Nacionales inicia catastro litoral del Maule',medio:'El Radar',tono:'neu',fecha:'2025-02-05'}]},
-  {id:'trabajo',sector:'trabajo',nombre:'SEREMI Trabajo',c1:'#f97316',c2:'#ea580c',visitas:7,contactos:45,prensa:8,proyectos:4,comunas:['Talca','Curicó','Linares','Parral'],descripProyectos:[{title:'Programa +Capaz Mujeres Maule',meta:'Jun. 2025',estado:'Activo'}],nudos:[{title:'Alta informalidad laboral temporero',desc:'38% sin contrato.',urgencia:'Alta'},{title:'Accidentes laborales agroindustria',desc:'Aumento del 18%.',urgencia:'Media'}],temas:[{tema:'Brecha salarial género agroindustria',prioridad:'Alta'}],agenda:[{fecha:'2025-03-10',texto:'Operativo fiscalización packing Curicó',cat:'Fiscalización'},{fecha:'2025-06-20',texto:'Graduación +Capaz, Talca',cat:'Ceremonia'}],prensaItems:[{titular:'SEREMI Trabajo intensifica fiscalizaciones en temporada agrícola',medio:'La Prensa Austral',tono:'pos',fecha:'2025-02-16'},{titular:'Denuncian incumplimientos laborales en packing',medio:'Maule Noticias',tono:'neg',fecha:'2025-02-06'}]},
-  {id:'medioambiente',sector:'medioambiente',nombre:'SEREMI Medio Ambiente',c1:'#10b981',c2:'#059669',visitas:5,contactos:33,prensa:10,proyectos:4,comunas:['Talca','Constitución','Empedrado','San Javier'],descripProyectos:[{title:'Plan Descontaminación Talca-Maule',meta:'Dic. 2025',estado:'En ejecución'}],nudos:[{title:'Superación normas PM2.5',desc:'Talca y Curicó superan norma en invierno.',urgencia:'Alta'},{title:'Contaminación hídrica río Loncomilla',desc:'Efluentes sin tratamiento.',urgencia:'Media'}],temas:[{tema:'Calefacción alternativa y fogones',prioridad:'Alta'}],agenda:[{fecha:'2025-04-01',texto:'Inicio restricción vehicular Talca',cat:'Regulación'},{fecha:'2025-06-01',texto:'Campaña recambio calefactores',cat:'Campaña'}],prensaItems:[{titular:'SEREMI Medio Ambiente alerta por contaminación en invierno',medio:'El Centro',tono:'neg',fecha:'2025-02-14'},{titular:'Plan de descontaminación avanza',medio:'Maule Noticias',tono:'pos',fecha:'2025-02-09'}]},
-  {id:'energia',sector:'energia',nombre:'SEREMI Energía',c1:'#eab308',c2:'#ca8a04',visitas:4,contactos:28,prensa:7,proyectos:3,comunas:['Talca','Linares','Parral','Curicó'],descripProyectos:[{title:'Techos Solares Viviendas Sociales',meta:'Sep. 2025',estado:'Licitación'}],nudos:[{title:'Cortes reiterados comunas rurales',desc:'Parral y Retiro con más de 12 cortes graves.',urgencia:'Alta'}],temas:[{tema:'Energías renovables para agricultores',prioridad:'Alta'}],agenda:[{fecha:'2025-05-15',texto:'Lanzamiento techos solares, 200 familias',cat:'Lanzamiento'}],prensaItems:[{titular:'Gobierno avanza en paneles solares en viviendas del Maule',medio:'AgriMaule',tono:'pos',fecha:'2025-02-13'},{titular:'Vecinos de Parral denuncian cortes de luz reiterados',medio:'La Prensa Austral',tono:'neg',fecha:'2025-02-08'}]},
-  {id:'economia',sector:'economia',nombre:'SEREMI Economía',c1:'#64748b',c2:'#475569',visitas:6,contactos:47,prensa:11,proyectos:5,comunas:['Talca','Curicó','Linares','Constitución'],descripProyectos:[{title:'Fondo Apoyo PYMES Post-Sequía',meta:'Jun. 2025',estado:'Activo'}],nudos:[{title:'Baja adopción créditos FOGAPE',desc:'Solo 23% de PYMES elegibles accedió.',urgencia:'Media'}],temas:[{tema:'Turismo rural como motor económico',prioridad:'Media'}],agenda:[{fecha:'2025-04-20',texto:'Rueda de negocios PYMES Maule',cat:'Evento'}],prensaItems:[{titular:'SEREMI Economía presenta plan de reactivación PYMES',medio:'Maule Noticias',tono:'pos',fecha:'2025-02-12'}]},
-  {id:'mineria',sector:'mineria',nombre:'SEREMI Minería',c1:'#78716c',c2:'#57534e',visitas:2,contactos:14,prensa:3,proyectos:2,comunas:['Talca','Linares'],descripProyectos:[{title:'Registro Faenas Mineras Artesanales',meta:'Sep. 2025',estado:'En ejecución'}],nudos:[{title:'Informalidad minería artesanal',desc:'45 faenas informales sin registro.',urgencia:'Alta'}],temas:[{tema:'Formalización minería artesanal',prioridad:'Alta'}],agenda:[{fecha:'2025-06-15',texto:'Operativo fiscalización faenas artesanales',cat:'Fiscalización'}],prensaItems:[{titular:'SEREMI Minería llama a regularizar faenas en el Maule',medio:'El Radar',tono:'neu',fecha:'2025-02-07'}]},
-  {id:'desarrollosocial',sector:'desarrollosocial',nombre:'SEREMI Desarrollo Social',c1:'#a855f7',c2:'#9333ea',visitas:10,contactos:82,prensa:15,proyectos:6,comunas:['Talca','Curicó','Linares','Parral','Cauquenes','Molina'],descripProyectos:[{title:'Actualización RSH Masiva',meta:'Jun. 2025',estado:'Activo'},{title:'Programa Calle Maule',meta:'Continuo',estado:'Activo'}],nudos:[{title:'Rezago RSH comunas rurales',desc:'12 municipios bajo 40% actualizados.',urgencia:'Alta'},{title:'Aumento personas en calle',desc:'Incremento 22% respecto a 2023.',urgencia:'Alta'}],temas:[{tema:'Pobreza rural multidimensional',prioridad:'Alta'},{tema:'Adultos mayores vulnerables solos',prioridad:'Alta'}],agenda:[{fecha:'2025-03-10',texto:'Operativo actualización RSH — 6 comunas',cat:'Operativo'},{fecha:'2025-06-30',texto:'Entrega resultados Casen 2024 región',cat:'Presentación'}],prensaItems:[{titular:'SEREMI Desarrollo Social presenta programa para familias vulnerables',medio:'El Centro',tono:'pos',fecha:'2025-02-15'},{titular:'Reportan aumento de personas en situación de calle en Talca',medio:'Maule Noticias',tono:'neg',fecha:'2025-02-11'}]},
-  {id:'justicia',sector:'justicia',nombre:'SEREMI Justicia',c1:'#0ea5e9',c2:'#0284c7',visitas:3,contactos:22,prensa:5,proyectos:3,comunas:['Talca','Curicó','Linares'],descripProyectos:[{title:'Centro Mediación Familiar Talca',meta:'Jun. 2025',estado:'En ejecución'}],nudos:[{title:'Sobrepoblación penal CCP Talca',desc:'130% de capacidad. Afecta rehabilitación.',urgencia:'Alta'}],temas:[{tema:'Acceso a la justicia en comunas rurales',prioridad:'Alta'}],agenda:[{fecha:'2025-05-20',texto:'Inauguración sala de mediación, Linares',cat:'Inauguración'}],prensaItems:[{titular:'Nuevo programa de mediación familiar en el Maule',medio:'El Centro',tono:'pos',fecha:'2025-02-10'}]},
-  {id:'interior',sector:'interior',nombre:'SEREMI Interior / Gobierno',c1:'#1d4ed8',c2:'#1e40af',visitas:14,contactos:95,prensa:24,proyectos:4,comunas:['Talca','Curicó','Linares','Parral','Cauquenes','Constitución','Molina','San Clemente'],descripProyectos:[{title:'Plan Seguridad Pública Maule 2025',meta:'Dic. 2025',estado:'En ejecución'}],nudos:[{title:'Aumento delitos contra la propiedad',desc:'Robos violentos rural +31% en 2024.',urgencia:'Alta'},{title:'Conflictos territoriales cordilleranos',desc:'Retiro y Colbún con conflictos por agua.',urgencia:'Media'}],temas:[{tema:'Seguridad pública zonas rurales',prioridad:'Alta'},{tema:'Participación ciudadana y cabildos',prioridad:'Media'}],agenda:[{fecha:'2025-03-05',texto:'Reunión intergubernamental provincial, Linares',cat:'Reunión'},{fecha:'2025-04-08',texto:'Mesa de seguridad pública Maule, Talca',cat:'Mesa técnica'}],prensaItems:[{titular:'Intendencia lanza plan de seguridad para comunas rurales',medio:'La Prensa Austral',tono:'pos',fecha:'2025-02-16'},{titular:'Vecinos exigen mayor presencia policial en zonas rurales',medio:'El Centro',tono:'neg',fecha:'2025-02-12'}]},
-  {id:'cultura',sector:'cultura',nombre:'SEREMI Cultura y las Artes',c1:'#f472b6',c2:'#ec4899',visitas:7,contactos:54,prensa:9,proyectos:5,comunas:['Talca','Curicó','Constitución','Linares','Parral'],descripProyectos:[{title:'Fondart Regional Maule 2025',meta:'Dic. 2025',estado:'Activo'},{title:'Biblioteca Pública Digital Maule',meta:'Jun. 2025',estado:'En ejecución'}],nudos:[{title:'Baja participación cultural rural',desc:'Comunas pequeñas sin acceso a programas CNCA.',urgencia:'Media'}],temas:[{tema:'Cultura y patrimonio rural',prioridad:'Media'},{tema:'Fomento lectura y bibliotecas',prioridad:'Normal'}],agenda:[{fecha:'2025-04-15',texto:'Lanzamiento convocatoria Fondart Regional',cat:'Convocatoria'},{fecha:'2025-11-15',texto:'Festival Cultural del Maule, Talca',cat:'Festival'}],prensaItems:[{titular:'Fondart Regional 2025 abre con más recursos para el Maule',medio:'Maule Noticias',tono:'pos',fecha:'2025-02-14'}]},
-  {id:'ciencia',sector:'ciencia',nombre:'SEREMI Ciencia y Tecnología',c1:'#6366f1',c2:'#4f46e5',visitas:4,contactos:31,prensa:6,proyectos:3,comunas:['Talca','Curicó','Linares'],descripProyectos:[{title:'Agenda CTI Maule 2025-2030',meta:'Dic. 2025',estado:'Formulación'}],nudos:[{title:'Escasa vinculación I+D universidad-empresa',desc:'Solo 8% de empresas colabora con centros de investigación.',urgencia:'Media'}],temas:[{tema:'Transferencia tecnológica para agroindustria',prioridad:'Alta'}],agenda:[{fecha:'2025-05-12',texto:'Semana de la Ciencia — Maule',cat:'Evento'},{fecha:'2025-09-15',texto:'Lanzamiento Agenda CTI Regional',cat:'Lanzamiento'}],prensaItems:[{titular:'SEREMI Ciencia impulsa agenda de innovación regional del Maule',medio:'El Radar',tono:'pos',fecha:'2025-02-11'}]},
-  {id:'deporte',sector:'deporte',nombre:'SEREMI Deporte',c1:'#f43f5e',c2:'#e11d48',visitas:8,contactos:58,prensa:11,proyectos:4,comunas:['Talca','Curicó','Linares','Parral','Cauquenes'],descripProyectos:[{title:'Juegos Deportivos Escolares Maule 2025',meta:'Nov. 2025',estado:'Formulación'},{title:'Mejoramiento Infraestructura Deportiva',meta:'Ago. 2025',estado:'En ejecución'}],nudos:[{title:'Infraestructura deportiva deteriorada',desc:'14 municipios con multicancha en mal estado.',urgencia:'Media'}],temas:[{tema:'Deporte escolar y cohesión social',prioridad:'Media'}],agenda:[{fecha:'2025-04-20',texto:'Campeonato regional atletismo escolar',cat:'Competencia'},{fecha:'2025-11-10',texto:'Juegos Deportivos Escolares Maule',cat:'Evento Mayor'}],prensaItems:[{titular:'Juegos Deportivos Escolares Maule 2025 prometen ser los más grandes',medio:'La Prensa Austral',tono:'pos',fecha:'2025-02-15'}]},
-  {id:'mujer',sector:'mujer',nombre:'SEREMI Mujer y Equidad de Género',c1:'#d946ef',c2:'#c026d3',visitas:9,contactos:67,prensa:13,proyectos:5,comunas:['Talca','Curicó','Linares','Parral','Cauquenes','Constitución'],descripProyectos:[{title:'Casa de Acogida Maule Sur (Linares)',meta:'Jun. 2025',estado:'Construcción'},{title:'Programa 4 a 7 — Cuidado Infantil',meta:'Continuo',estado:'Activo'},{title:'Ley Karin — Capacitación Servicios Públicos',meta:'Mar. 2025',estado:'En ejecución'}],nudos:[{title:'Femicidios y violencia intrafamiliar',desc:'3 femicidios en 2024. Centros de la Mujer sin capacidad.',urgencia:'Alta'},{title:'Brecha empleo formal zonas rurales',desc:'18 puntos de diferencia hombre-mujer.',urgencia:'Media'}],temas:[{tema:'Violencia de género zonas rurales',prioridad:'Alta'},{tema:'Mujeres rurales y emprendimiento',prioridad:'Media'}],agenda:[{fecha:'2025-03-08',texto:'Día Internacional de la Mujer — actividades región',cat:'Conmemoración'},{fecha:'2025-06-10',texto:'Inauguración Casa de Acogida Linares',cat:'Inauguración'}],prensaItems:[{titular:'SEREMI Mujer anuncia apertura de nueva Casa de Acogida',medio:'El Centro',tono:'pos',fecha:'2025-02-16'},{titular:'Organizaciones exigen más recursos para violencia de género',medio:'Maule Noticias',tono:'neg',fecha:'2025-02-13'}]},
+  {id:'salud',sector:'salud',nombre:'SEREMI de Salud',c1:'#e85454',c2:'#c93a3a',visitas:8,contactos:52,prensa:17,proyectos:5,comunas:['Talca','Curicó','Linares','Molina','Cauquenes'],descripProyectos:[{title:'Plan Salud Mental Post-Pandemia',meta:'Ago. 2025',estado:'En ejecución'},{title:'Red Urgencias Rurales Maule Sur',meta:'Dic. 2025',estado:'Licitación'},{title:'Vacunación Bivalente Adulto Mayor',meta:'Continuo',estado:'Activo'}],nudos:[{title:'Déficit de médicos especialistas',desc:'Faltan 18 especialistas. Concursos desiertos por 3 períodos.',urgencia:'Alta'},{title:'Lista de espera GES crítica',desc:'Tiempo promedio oncología supera 120 días.',urgencia:'Alta'}],temas:[{tema:'Salud mental rural',prioridad:'Alta'},{tema:'Telemedicina en comunas alejadas',prioridad:'Media'}],agenda:[{fecha:'2026-03-15',texto:'Lanzamiento Centro Salud Mental, Talca',cat:'Inauguración'},{fecha:'2026-04-10',texto:'Campaña vacunación invierno',cat:'Campaña'}],prensaItems:[{titular:'SEREMI Salud anuncia nuevo CESFAM en Curepto',medio:'El Centro',tono:'pos',fecha:'2026-02-05'},{titular:'Alertan por aumento de casos respiratorios',medio:'La Prensa Austral',tono:'neu',fecha:'2026-01-28'}]},
+  {id:'educacion',sector:'educacion',nombre:'SEREMI de Educación',c1:'#3a7bd5',c2:'#2a5ea8',visitas:11,contactos:78,prensa:21,proyectos:7,comunas:['Talca','Curicó','Linares','Parral','San Clemente'],descripProyectos:[{title:'Inclusión Digital Escolar',meta:'Jun. 2025',estado:'En ejecución'},{title:'Mejoramiento 12 Escuelas',meta:'Nov. 2025',estado:'En ejecución'}],nudos:[{title:'Baja matrícula comunas rurales',desc:'Riesgo cierre 4 escuelas.',urgencia:'Alta'},{title:'Déficit docente Matemáticas',desc:'Concursos sin postulantes.',urgencia:'Media'}],temas:[{tema:'Educación técnica dual',prioridad:'Alta'},{tema:'Conectividad escolar rural',prioridad:'Alta'}],agenda:[{fecha:'2026-03-03',texto:'Inicio año escolar — operativo matrícula tardía',cat:'Operativo'},{fecha:'2026-05-20',texto:'Feria vocacional EMTP, Curicó',cat:'Evento'}],prensaItems:[{titular:'Nuevo equipamiento tecnológico para 40 escuelas rurales',medio:'Maule Noticias',tono:'pos',fecha:'2026-02-12'},{titular:'Critican burocracia en subvenciones',medio:'El Radar',tono:'neg',fecha:'2026-01-30'}]},
+  {id:'obras',sector:'obras',nombre:'SEREMI MOP',c1:'#f59e0b',c2:'#d97706',visitas:6,contactos:41,prensa:14,proyectos:9,comunas:['Talca','Linares','Constitución','Retiro','Colbún'],descripProyectos:[{title:'Pavimentación Ruta M-60',meta:'Jun. 2025',estado:'Licitación'},{title:'Plan Borde Costero Constitución',meta:'Dic. 2025',estado:'Diseño'}],nudos:[{title:'Retraso licitación por impugnaciones',desc:'Obras Ruta M-46. Retraso 4 meses.',urgencia:'Media'}],temas:[{tema:'Conectividad vial costera',prioridad:'Alta'}],agenda:[{fecha:'2026-04-01',texto:'Inicio obras pavimentación M-60',cat:'Inicio Obras'},{fecha:'2026-06-15',texto:'Inauguración paso bajo nivel Linares',cat:'Inauguración'}],prensaItems:[{titular:'MOP acelera trabajos en rutas afectadas por lluvias',medio:'La Prensa Austral',tono:'pos',fecha:'2026-02-01'}]},
+  {id:'agricultura',sector:'agricultura',nombre:'SEREMI Agricultura',c1:'#22c55e',c2:'#16a34a',visitas:9,contactos:63,prensa:12,proyectos:6,comunas:['Talca','San Javier','Constitución','Maule','Curepto'],descripProyectos:[{title:'Apoyo Pequeños Agricultores Sequía',meta:'Jun. 2025',estado:'Activo'},{title:'Reconversión Fruticultura Secano',meta:'Dic. 2025',estado:'Formulación'}],nudos:[{title:'Crisis hídrica secano costero',desc:'Déficit hídrico severo en 3 comunas.',urgencia:'Alta'},{title:'Merma productiva cereales',desc:'Pérdidas del 30-45% en trigo y maíz.',urgencia:'Alta'}],temas:[{tema:'Seguro agrícola y cambio climático',prioridad:'Alta'},{tema:'Riego eficiente para pequeños productores',prioridad:'Media'}],agenda:[{fecha:'2026-03-20',texto:'Entrega kits de riego INDAP',cat:'Entrega'},{fecha:'2026-05-15',texto:'Feria Agrícola Regional, Talca',cat:'Evento'}],prensaItems:[{titular:'Gobierno entrega bonos de emergencia a agricultores',medio:'AgriMaule',tono:'pos',fecha:'2026-02-10'},{titular:'Pequeños productores denuncian trabas INDAP',medio:'El Centro',tono:'neg',fecha:'2026-01-27'}]},
+  {id:'vivienda',sector:'vivienda',nombre:'SEREMI Vivienda',c1:'#8b5cf6',c2:'#6d28d9',visitas:5,contactos:38,prensa:9,proyectos:4,comunas:['Talca','Curicó','Linares','Maule'],descripProyectos:[{title:'DS49 — Condominios Sociales Talca',meta:'Dic. 2025',estado:'Construcción'}],nudos:[{title:'Listas de espera DS49 críticas',desc:'4.200 familias en lista. Sin nuevos llamados.',urgencia:'Alta'}],temas:[{tema:'Vivienda social en zonas de riesgo',prioridad:'Alta'}],agenda:[{fecha:'2026-04-10',texto:'Entrega 80 viviendas DS49, Curicó',cat:'Entrega Viviendas'}],prensaItems:[{titular:'SEREMI Vivienda anuncia 200 soluciones habitacionales',medio:'Maule Noticias',tono:'pos',fecha:'2026-02-08'}]},
+  {id:'transporte',sector:'transporte',nombre:'SEREMI Transporte',c1:'#06b6d4',c2:'#0891b2',visitas:4,contactos:25,prensa:6,proyectos:3,comunas:['Talca','Curicó','Linares'],descripProyectos:[{title:'Plan Movilidad Urbana Talca',meta:'Jun. 2025',estado:'Diseño'}],nudos:[{title:'Déficit cobertura rural',desc:'12 recorridos suspendidos.',urgencia:'Media'}],temas:[{tema:'Electromovilidad en flotas regionales',prioridad:'Media'}],agenda:[{fecha:'2026-06-01',texto:'Licitación transporte público Talca',cat:'Licitación'}],prensaItems:[{titular:'Se estudia nuevo corredor de transporte en Talca',medio:'El Centro',tono:'neu',fecha:'2026-01-29'}]},
+  {id:'bienes',sector:'bienes',nombre:'SEREMI Bienes Nacionales',c1:'#ec4899',c2:'#db2777',visitas:3,contactos:19,prensa:5,proyectos:2,comunas:['Talca','San Javier','Constitución'],descripProyectos:[{title:'Catastro Propiedades Fiscales Costeras',meta:'Sep. 2025',estado:'En ejecución'}],nudos:[{title:'Ocupación ilegal en playas',desc:'Aumento en temporada estival.',urgencia:'Media'}],temas:[{tema:'Playas de uso público',prioridad:'Normal'}],agenda:[{fecha:'2026-05-10',texto:'Entrega escrituras Comunidades Pehuenche',cat:'Entrega Títulos'}],prensaItems:[{titular:'Bienes Nacionales inicia catastro litoral del Maule',medio:'El Radar',tono:'neu',fecha:'2026-01-25'}]},
+  {id:'trabajo',sector:'trabajo',nombre:'SEREMI Trabajo',c1:'#f97316',c2:'#ea580c',visitas:7,contactos:45,prensa:8,proyectos:4,comunas:['Talca','Curicó','Linares','Parral'],descripProyectos:[{title:'Programa +Capaz Mujeres Maule',meta:'Jun. 2025',estado:'Activo'}],nudos:[{title:'Alta informalidad laboral temporero',desc:'38% sin contrato.',urgencia:'Alta'},{title:'Accidentes laborales agroindustria',desc:'Aumento del 18%.',urgencia:'Media'}],temas:[{tema:'Brecha salarial género agroindustria',prioridad:'Alta'}],agenda:[{fecha:'2026-03-10',texto:'Operativo fiscalización packing Curicó',cat:'Fiscalización'},{fecha:'2026-06-20',texto:'Graduación +Capaz, Talca',cat:'Ceremonia'}],prensaItems:[{titular:'SEREMI Trabajo intensifica fiscalizaciones en temporada agrícola',medio:'La Prensa Austral',tono:'pos',fecha:'2026-02-15'},{titular:'Denuncian incumplimientos laborales en packing',medio:'Maule Noticias',tono:'neg',fecha:'2026-01-26'}]},
+  {id:'medioambiente',sector:'medioambiente',nombre:'SEREMI Medio Ambiente',c1:'#10b981',c2:'#059669',visitas:5,contactos:33,prensa:10,proyectos:4,comunas:['Talca','Constitución','Empedrado','San Javier'],descripProyectos:[{title:'Plan Descontaminación Talca-Maule',meta:'Dic. 2025',estado:'En ejecución'}],nudos:[{title:'Superación normas PM2.5',desc:'Talca y Curicó superan norma en invierno.',urgencia:'Alta'},{title:'Contaminación hídrica río Loncomilla',desc:'Efluentes sin tratamiento.',urgencia:'Media'}],temas:[{tema:'Calefacción alternativa y fogones',prioridad:'Alta'}],agenda:[{fecha:'2026-04-01',texto:'Inicio restricción vehicular Talca',cat:'Regulación'},{fecha:'2026-06-01',texto:'Campaña recambio calefactores',cat:'Campaña'}],prensaItems:[{titular:'SEREMI Medio Ambiente alerta por contaminación en invierno',medio:'El Centro',tono:'neg',fecha:'2026-02-10'},{titular:'Plan de descontaminación avanza',medio:'Maule Noticias',tono:'pos',fecha:'2026-01-29'}]},
+  {id:'energia',sector:'energia',nombre:'SEREMI Energía',c1:'#eab308',c2:'#ca8a04',visitas:4,contactos:28,prensa:7,proyectos:3,comunas:['Talca','Linares','Parral','Curicó'],descripProyectos:[{title:'Techos Solares Viviendas Sociales',meta:'Sep. 2025',estado:'Licitación'}],nudos:[{title:'Cortes reiterados comunas rurales',desc:'Parral y Retiro con más de 12 cortes graves.',urgencia:'Alta'}],temas:[{tema:'Energías renovables para agricultores',prioridad:'Alta'}],agenda:[{fecha:'2026-05-15',texto:'Lanzamiento techos solares, 200 familias',cat:'Lanzamiento'}],prensaItems:[{titular:'Gobierno avanza en paneles solares en viviendas del Maule',medio:'AgriMaule',tono:'pos',fecha:'2026-02-08'},{titular:'Vecinos de Parral denuncian cortes de luz reiterados',medio:'La Prensa Austral',tono:'neg',fecha:'2026-01-28'}]},
+  {id:'economia',sector:'economia',nombre:'SEREMI Economía',c1:'#64748b',c2:'#475569',visitas:6,contactos:47,prensa:11,proyectos:5,comunas:['Talca','Curicó','Linares','Constitución'],descripProyectos:[{title:'Fondo Apoyo PYMES Post-Sequía',meta:'Jun. 2025',estado:'Activo'}],nudos:[{title:'Baja adopción créditos FOGAPE',desc:'Solo 23% de PYMES elegibles accedió.',urgencia:'Media'}],temas:[{tema:'Turismo rural como motor económico',prioridad:'Media'}],agenda:[{fecha:'2026-04-20',texto:'Rueda de negocios PYMES Maule',cat:'Evento'}],prensaItems:[{titular:'SEREMI Economía presenta plan de reactivación PYMES',medio:'Maule Noticias',tono:'pos',fecha:'2026-02-05'}]},
+  {id:'mineria',sector:'mineria',nombre:'SEREMI Minería',c1:'#78716c',c2:'#57534e',visitas:2,contactos:14,prensa:3,proyectos:2,comunas:['Talca','Linares'],descripProyectos:[{title:'Registro Faenas Mineras Artesanales',meta:'Sep. 2025',estado:'En ejecución'}],nudos:[{title:'Informalidad minería artesanal',desc:'45 faenas informales sin registro.',urgencia:'Alta'}],temas:[{tema:'Formalización minería artesanal',prioridad:'Alta'}],agenda:[{fecha:'2026-06-15',texto:'Operativo fiscalización faenas artesanales',cat:'Fiscalización'}],prensaItems:[{titular:'SEREMI Minería llama a regularizar faenas en el Maule',medio:'El Radar',tono:'neu',fecha:'2026-01-27'}]},
+  {id:'desarrollosocial',sector:'desarrollosocial',nombre:'SEREMI Desarrollo Social',c1:'#a855f7',c2:'#9333ea',visitas:10,contactos:82,prensa:15,proyectos:6,comunas:['Talca','Curicó','Linares','Parral','Cauquenes','Molina'],descripProyectos:[{title:'Actualización RSH Masiva',meta:'Jun. 2025',estado:'Activo'},{title:'Programa Calle Maule',meta:'Continuo',estado:'Activo'}],nudos:[{title:'Rezago RSH comunas rurales',desc:'12 municipios bajo 40% actualizados.',urgencia:'Alta'},{title:'Aumento personas en calle',desc:'Incremento 22% respecto a 2023.',urgencia:'Alta'}],temas:[{tema:'Pobreza rural multidimensional',prioridad:'Alta'},{tema:'Adultos mayores vulnerables solos',prioridad:'Alta'}],agenda:[{fecha:'2026-03-10',texto:'Operativo actualización RSH — 6 comunas',cat:'Operativo'},{fecha:'2026-06-30',texto:'Entrega resultados Casen 2024 región',cat:'Presentación'}],prensaItems:[{titular:'SEREMI Desarrollo Social presenta programa para familias vulnerables',medio:'El Centro',tono:'pos',fecha:'2026-02-12'},{titular:'Reportan aumento de personas en situación de calle en Talca',medio:'Maule Noticias',tono:'neg',fecha:'2026-02-01'}]},
+  {id:'justicia',sector:'justicia',nombre:'SEREMI Justicia',c1:'#0ea5e9',c2:'#0284c7',visitas:3,contactos:22,prensa:5,proyectos:3,comunas:['Talca','Curicó','Linares'],descripProyectos:[{title:'Centro Mediación Familiar Talca',meta:'Jun. 2025',estado:'En ejecución'}],nudos:[{title:'Sobrepoblación penal CCP Talca',desc:'130% de capacidad. Afecta rehabilitación.',urgencia:'Alta'}],temas:[{tema:'Acceso a la justicia en comunas rurales',prioridad:'Alta'}],agenda:[{fecha:'2026-05-20',texto:'Inauguración sala de mediación, Linares',cat:'Inauguración'}],prensaItems:[{titular:'Nuevo programa de mediación familiar en el Maule',medio:'El Centro',tono:'pos',fecha:'2026-01-30'}]},
+  {id:'interior',sector:'interior',nombre:'SEREMI Interior / Gobierno',c1:'#1d4ed8',c2:'#1e40af',visitas:14,contactos:95,prensa:24,proyectos:4,comunas:['Talca','Curicó','Linares','Parral','Cauquenes','Constitución','Molina','San Clemente'],descripProyectos:[{title:'Plan Seguridad Pública Maule 2025',meta:'Dic. 2025',estado:'En ejecución'}],nudos:[{title:'Aumento delitos contra la propiedad',desc:'Robos violentos rural +31% en 2024.',urgencia:'Alta'},{title:'Conflictos territoriales cordilleranos',desc:'Retiro y Colbún con conflictos por agua.',urgencia:'Media'}],temas:[{tema:'Seguridad pública zonas rurales',prioridad:'Alta'},{tema:'Participación ciudadana y cabildos',prioridad:'Media'}],agenda:[{fecha:'2026-03-05',texto:'Reunión intergubernamental provincial, Linares',cat:'Reunión'},{fecha:'2026-04-08',texto:'Mesa de seguridad pública Maule, Talca',cat:'Mesa técnica'}],prensaItems:[{titular:'Intendencia lanza plan de seguridad para comunas rurales',medio:'La Prensa Austral',tono:'pos',fecha:'2026-02-15'},{titular:'Vecinos exigen mayor presencia policial en zonas rurales',medio:'El Centro',tono:'neg',fecha:'2026-02-05'}]},
+  {id:'cultura',sector:'cultura',nombre:'SEREMI Cultura y las Artes',c1:'#f472b6',c2:'#ec4899',visitas:7,contactos:54,prensa:9,proyectos:5,comunas:['Talca','Curicó','Constitución','Linares','Parral'],descripProyectos:[{title:'Fondart Regional Maule 2025',meta:'Dic. 2025',estado:'Activo'},{title:'Biblioteca Pública Digital Maule',meta:'Jun. 2025',estado:'En ejecución'}],nudos:[{title:'Baja participación cultural rural',desc:'Comunas pequeñas sin acceso a programas CNCA.',urgencia:'Media'}],temas:[{tema:'Cultura y patrimonio rural',prioridad:'Media'},{tema:'Fomento lectura y bibliotecas',prioridad:'Normal'}],agenda:[{fecha:'2026-04-15',texto:'Lanzamiento convocatoria Fondart Regional',cat:'Convocatoria'},{fecha:'2026-11-15',texto:'Festival Cultural del Maule, Talca',cat:'Festival'}],prensaItems:[{titular:'Fondart Regional 2025 abre con más recursos para el Maule',medio:'Maule Noticias',tono:'pos',fecha:'2026-02-10'}]},
+  {id:'ciencia',sector:'ciencia',nombre:'SEREMI Ciencia y Tecnología',c1:'#6366f1',c2:'#4f46e5',visitas:4,contactos:31,prensa:6,proyectos:3,comunas:['Talca','Curicó','Linares'],descripProyectos:[{title:'Agenda CTI Maule 2025-2030',meta:'Dic. 2025',estado:'Formulación'}],nudos:[{title:'Escasa vinculación I+D universidad-empresa',desc:'Solo 8% de empresas colabora con centros de investigación.',urgencia:'Media'}],temas:[{tema:'Transferencia tecnológica para agroindustria',prioridad:'Alta'}],agenda:[{fecha:'2026-05-12',texto:'Semana de la Ciencia — Maule',cat:'Evento'},{fecha:'2026-09-15',texto:'Lanzamiento Agenda CTI Regional',cat:'Lanzamiento'}],prensaItems:[{titular:'SEREMI Ciencia impulsa agenda de innovación regional del Maule',medio:'El Radar',tono:'pos',fecha:'2026-02-01'}]},
+  {id:'deporte',sector:'deporte',nombre:'SEREMI Deporte',c1:'#f43f5e',c2:'#e11d48',visitas:8,contactos:58,prensa:11,proyectos:4,comunas:['Talca','Curicó','Linares','Parral','Cauquenes'],descripProyectos:[{title:'Juegos Deportivos Escolares Maule 2025',meta:'Nov. 2025',estado:'Formulación'},{title:'Mejoramiento Infraestructura Deportiva',meta:'Ago. 2025',estado:'En ejecución'}],nudos:[{title:'Infraestructura deportiva deteriorada',desc:'14 municipios con multicancha en mal estado.',urgencia:'Media'}],temas:[{tema:'Deporte escolar y cohesión social',prioridad:'Media'}],agenda:[{fecha:'2026-04-20',texto:'Campeonato regional atletismo escolar',cat:'Competencia'},{fecha:'2026-11-10',texto:'Juegos Deportivos Escolares Maule',cat:'Evento Mayor'}],prensaItems:[{titular:'Juegos Deportivos Escolares Maule 2025 prometen ser los más grandes',medio:'La Prensa Austral',tono:'pos',fecha:'2026-02-12'}]},
+  {id:'mujer',sector:'mujer',nombre:'SEREMI Mujer y Equidad de Género',c1:'#d946ef',c2:'#c026d3',visitas:9,contactos:67,prensa:13,proyectos:5,comunas:['Talca','Curicó','Linares','Parral','Cauquenes','Constitución'],descripProyectos:[{title:'Casa de Acogida Maule Sur (Linares)',meta:'Jun. 2025',estado:'Construcción'},{title:'Programa 4 a 7 — Cuidado Infantil',meta:'Continuo',estado:'Activo'},{title:'Ley Karin — Capacitación Servicios Públicos',meta:'Mar. 2025',estado:'En ejecución'}],nudos:[{title:'Femicidios y violencia intrafamiliar',desc:'3 femicidios en 2024. Centros de la Mujer sin capacidad.',urgencia:'Alta'},{title:'Brecha empleo formal zonas rurales',desc:'18 puntos de diferencia hombre-mujer.',urgencia:'Media'}],temas:[{tema:'Violencia de género zonas rurales',prioridad:'Alta'},{tema:'Mujeres rurales y emprendimiento',prioridad:'Media'}],agenda:[{fecha:'2026-03-08',texto:'Día Internacional de la Mujer — actividades región',cat:'Conmemoración'},{fecha:'2026-06-10',texto:'Inauguración Casa de Acogida Linares',cat:'Inauguración'}],prensaItems:[{titular:'SEREMI Mujer anuncia apertura de nueva Casa de Acogida',medio:'El Centro',tono:'pos',fecha:'2026-02-15'},{titular:'Organizaciones exigen más recursos para violencia de género',medio:'Maule Noticias',tono:'neg',fecha:'2026-02-08'}]},
 ];
 
 // Sync seremi name from USERS into SD
@@ -903,19 +1310,27 @@ function doLogout(){
 
 function setupForUser(){
   const u=currentUser;
+  // Reset period to 1 año at login
+  activePeriodMonths=12;
+  document.querySelectorAll('.p-chip').forEach(c=>c.classList.remove('active'));
+  document.querySelector('.p-chip[data-months="12"]')?.classList.add('active');
+  // Reset sector filter
+  activeFilter='all';
+  document.querySelectorAll('#filterGroup .f-chip').forEach(c=>c.classList.remove('active'));
+  document.querySelector('#filterGroup .f-chip[data-filter="all"]')?.classList.add('active');
   // Header
   document.getElementById('userAvatar').textContent=u.nombre.charAt(0).toUpperCase();
   if(u.rol==='admin') document.getElementById('userAvatar').classList.add('admin');
   document.getElementById('userName').textContent=u.nombre;
   document.getElementById('userRole').textContent=u.rol==='admin'?'Administrador':'SEREMI';
-  document.getElementById('currentPeriod').textContent=new Date().toLocaleDateString('es-CL',{month:'long',year:'numeric'}).replace(/^./,s=>s.toUpperCase());
 
   if(u.rol==='admin'){
     document.getElementById('adminTabs').style.display='flex';
     document.getElementById('exportBar').style.display='flex';
     document.getElementById('filterBar').style.display='flex';
+    document.getElementById('periodBar').style.display='flex';
     document.getElementById('seremiBanner').style.display='none';
-    renderCards(SD);
+    applyPeriodFilter();
     renderAdminUsers();
     // Populate seremi selector in modal
     const sel=document.getElementById('recordSeremiId');
@@ -926,10 +1341,12 @@ function setupForUser(){
     const usel=document.getElementById('u-seremi-id');
     usel.innerHTML='<option value="">Seleccionar...</option>';
     SD.forEach(s=>usel.innerHTML+=`<option value="${s.id}">${s.nombre}</option>`);
+    cUpdateBadge();
   } else {
     document.getElementById('adminTabs').style.display='none';
     document.getElementById('exportBar').style.display='none';
     document.getElementById('filterBar').style.display='none';
+    document.getElementById('periodBar').style.display='flex';
     document.getElementById('seremiBanner').style.display='flex';
     document.getElementById('recordSeremiSelect').style.display='none';
     const s=SD.find(x=>x.id===u.seremiId);
@@ -938,7 +1355,7 @@ function setupForUser(){
       document.getElementById('seremiBannerAvatar').style.background=`linear-gradient(135deg,${s.c1},${s.c2})`;
       document.getElementById('seremiBannerName').textContent=s.nombre;
       document.getElementById('seremiBannerMeta').textContent=`Responsable: ${u.cargo} ${u.nombre} · ${u.email}`;
-      renderCards([s]);
+      applyPeriodFilter();
     }
   }
 }
@@ -951,6 +1368,7 @@ function switchTab(name,el){
   document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
   el.classList.add('active');
   document.getElementById('tab-'+name).classList.add('active');
+  if(name==='contrataciones') cRenderTable();
 }
 
 // ═══════════════════════════════════════════════════════
@@ -978,7 +1396,7 @@ function renderCards(data){
       <div class="card-stripe" style="background:linear-gradient(90deg,${s.c1},${s.c2})"></div>
       <div class="card-head">
         <div><div class="card-sector">${s.sector}</div><div class="card-name">${s.nombre}</div><div class="card-seremi-name">${nameDisplay}</div></div>
-        <div class="card-period">Feb 2025</div>
+        <div class="card-period">${getPeriodLabel()}</div>
       </div>
       <div class="card-metrics">
         <div class="metric"><div class="metric-val orange">${s.visitas}</div><div class="metric-label">Visitas</div></div>
@@ -1002,8 +1420,7 @@ function renderCards(data){
 function filterCards(el){
   document.querySelectorAll('#filterGroup .f-chip').forEach(c=>c.classList.remove('active'));
   el.classList.add('active');activeFilter=el.dataset.filter;
-  const f=activeFilter==='all'?SD:SD.filter(s=>s.sector===activeFilter);
-  renderCards(f);closeDetail();
+  applyPeriodFilter();closeDetail();
 }
 
 // ═══════════════════════════════════════════════════════
@@ -1050,7 +1467,91 @@ function openDetail(id,e){
   setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}),50);
 }
 function closeDetail(){document.getElementById('detailPanel').classList.remove('open');document.querySelectorAll('.seremi-card').forEach(c=>c.classList.remove('selected'));currentDetailId=null;}
-function fmtDate(d){if(!d)return '—';if(d.includes('-')){const p=d.split('-');const ms=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];return `${parseInt(p[2])} ${ms[parseInt(p[1])-1]} ${p[0]}`;}return d;}
+
+const DIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const MESES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+function fmtDate(d){
+  if(!d)return '—';
+  if(typeof d==='string'&&d.includes('-')){
+    const parts=d.split('-');
+    const dt=new Date(parseInt(parts[0]),parseInt(parts[1])-1,parseInt(parts[2]));
+    return `${DIAS[dt.getDay()]} ${dt.getDate()} ${MESES[dt.getMonth()]} ${dt.getFullYear()}`;
+  }
+  return d;
+}
+function fmtDateShort(d){
+  if(!d)return '—';
+  if(typeof d==='string'&&d.includes('-')){
+    const p=d.split('-');return `${parseInt(p[2])} ${MESES[parseInt(p[1])-1]} ${p[0]}`;
+  }
+  return d;
+}
+
+// ── PERIOD FILTER ──
+let activePeriodMonths=12; // default 1 año para que los datos demo sean visibles
+let periodStart=null; // Date object
+
+function filterPeriod(el){
+  document.querySelectorAll('.p-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  activePeriodMonths=parseInt(el.dataset.months);
+  applyPeriodFilter();
+  closeDetail();
+}
+
+function applyPeriodFilter(){
+  const now=new Date();
+  const start=new Date(now);
+  start.setMonth(start.getMonth()-activePeriodMonths);
+  periodStart=start;
+  // Update display
+  const rangeEl=document.getElementById('periodRangeDisplay');
+  if(rangeEl) rangeEl.textContent=`${fmtDateShort(start.toISOString().slice(0,10))} → ${fmtDateShort(now.toISOString().slice(0,10))}`;
+  const labels={1:'Último mes',3:'Últimos 3 meses',6:'Últimos 6 meses',12:'Último año'};
+  const periodBadge=document.getElementById('currentPeriod');
+  if(periodBadge) periodBadge.textContent=labels[activePeriodMonths]||'—';
+  const startStr=start.toISOString().slice(0,10);
+  const nowStr=now.toISOString().slice(0,10);
+  const filteredSD=getFilteredSD(startStr,nowStr);
+  // Apply sector filter (admin only)
+  let sectorFiltered=activeFilter==='all'?filteredSD:filteredSD.filter(s=>s.sector===activeFilter);
+  // If seremi, only show own
+  if(currentUser?.rol==='seremi'){
+    sectorFiltered=sectorFiltered.filter(s=>s.id===currentUser.seremiId);
+  }
+  renderCards(sectorFiltered);
+}
+
+function getPeriodLabel(){
+  const labels={1:'Últ. mes',3:'Últ. 3 meses',6:'Últ. 6 meses',12:'Últ. año'};
+  return labels[activePeriodMonths]||'—';
+}
+function getFilteredSD(startStr,nowStr){
+  // Calculate forward window: same span as backward (e.g. 1 año → muestra hasta 1 año adelante)
+  const now=new Date();
+  const future=new Date(now);
+  future.setMonth(future.getMonth()+activePeriodMonths);
+  const futureStr=future.toISOString().slice(0,10);
+
+  return SD.map(s=>{
+    // Prensa: solo noticias dentro del período pasado
+    const prensaFiltered=(s.prensaItems||[]).filter(item=>{
+      const f=item.fecha; if(!f) return true;
+      return f>=startStr&&f<=nowStr;
+    });
+    // Agenda: eventos desde el inicio del período hasta el futuro equivalente
+    const agendaFiltered=(s.agenda||[]).filter(item=>{
+      const f=item.fecha; if(!f) return true;
+      return f>=startStr&&f<=futureStr;
+    });
+    return {
+      ...s,
+      prensaItems:prensaFiltered,
+      agenda:agendaFiltered,
+      prensa:prensaFiltered.length>0?prensaFiltered.length:s.prensa,
+    };
+  });
+}
 
 // ═══════════════════════════════════════════════════════
 //  PRENSA / TEMAS / AGENDA
@@ -1152,10 +1653,7 @@ function saveRecord(){
     s.agenda.push({fecha:document.getElementById('a-fecha').value||new Date().toISOString().slice(0,10),texto,cat:document.getElementById('a-cat').value});
   }
   closeModal('modalRecord');
-  // Re-render
-  const filtered=activeFilter==='all'?SD:SD.filter(x=>x.sector===activeFilter);
-  if(currentUser?.rol==='admin') renderCards(filtered);
-  else renderCards([s]);
+  applyPeriodFilter();
   if(currentDetailId===sid) openDetail(sid,null);
   showToast(`✓ Registro guardado en ${s.nombre}`,'#2ec4a5');
 }
@@ -1269,7 +1767,7 @@ function buildPDF(doc,s){
   doc.setFillColor(21,30,46);doc.rect(0,0,W,26,'F');
   doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(232,237,245);doc.text(s.nombre,m,11);
   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(143,163,191);
-  doc.text(`Seremi/a: ${u?(u.cargo+' '+u.nombre):'—'}  ·  Período: Febrero 2025  ·  Región del Maule`,m,19);
+  doc.text(`Seremi/a: ${u?(u.cargo+' '+u.nombre):'—'}  ·  Período: Febrero 2026  ·  Región del Maule`,m,19);
   let y=34;
   const kpis=[{l:'Visitas',v:s.visitas},{l:'Personas/Eventos',v:s.contactos},{l:'Prensa',v:s.prensa},{l:'Proyectos',v:s.proyectos},{l:'Nudos',v:s.nudos.length}];
   const bw=(cw-8*4)/5;
@@ -1290,16 +1788,16 @@ function buildPDF(doc,s){
   doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(78,100,128);doc.text(`Gobierno Regional del Maule · Generado el ${new Date().toLocaleDateString('es-CL')} · Uso interno`,m,289);
 }
 function exportSinglePDF(){if(!currentDetailId)return;exportSinglePDFById(currentDetailId,null);}
-function exportSinglePDFById(id,e){e&&e.stopPropagation();const s=SD.find(x=>x.id===id);if(!s)return;const{jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});buildPDF(doc,s);doc.save(`Informe_${s.nombre.replace(/[\s\/]+/g,'_')}_Feb2025.pdf`);showToast('⬇ PDF generado');}
+function exportSinglePDFById(id,e){e&&e.stopPropagation();const s=SD.find(x=>x.id===id);if(!s)return;const{jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});buildPDF(doc,s);doc.save(`Informe_${s.nombre.replace(/[\s\/]+/g,'_')}_Feb2026.pdf`);showToast('⬇ PDF generado');}
 function exportAllPDF(){
   const filtered=activeFilter==='all'?SD:SD.filter(s=>s.sector===activeFilter);
   const{jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
   doc.setFillColor(11,15,26);doc.rect(0,0,210,297,'F');doc.setFillColor(21,30,46);doc.rect(0,95,210,85,'F');
   doc.setFont('helvetica','bold');doc.setFontSize(22);doc.setTextColor(232,237,245);doc.text('Informe de Reportería SEREMIs',105,120,{align:'center'});doc.text('Región del Maule',105,133,{align:'center'});
-  doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(143,163,191);doc.text('Período: Febrero 2025',105,146,{align:'center'});doc.text(`${filtered.length} SEREMIs incluidas`,105,154,{align:'center'});
+  doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(143,163,191);doc.text('Período: Febrero 2026',105,146,{align:'center'});doc.text(`${filtered.length} SEREMIs incluidas`,105,154,{align:'center'});
   doc.setFontSize(8);doc.setTextColor(78,100,128);doc.text(`Generado el ${new Date().toLocaleDateString('es-CL')}`,105,285,{align:'center'});
   filtered.forEach(s=>{doc.addPage();buildPDF(doc,s);});
-  doc.save('Informe_Global_SEREMIs_Maule_Feb2025.pdf');showToast(`⬇ PDF Global generado`);
+  doc.save('Informe_Global_SEREMIs_Maule_Feb2026.pdf');showToast(`⬇ PDF Global generado`);
 }
 
 // ═══════════════════════════════════════════════════════
@@ -1307,7 +1805,7 @@ function exportAllPDF(){
 // ═══════════════════════════════════════════════════════
 function buildWorkbook(data){
   const wb=XLSX.utils.book_new();
-  const ws1=XLSX.utils.json_to_sheet(data.map(s=>{const u=USERS.find(x=>x.rol==='seremi'&&x.seremiId===s.id);return{'SEREMI':s.nombre,'Seremi/a':u?(u.cargo+' '+u.nombre):'—','Visitas':s.visitas,'Personas/Eventos':s.contactos,'Prensa':s.prensa,'Proyectos':s.proyectos,'Nudos':s.nudos.length,'Comunas':s.comunas.join(', '),'Período':'Febrero 2025'};}));
+  const ws1=XLSX.utils.json_to_sheet(data.map(s=>{const u=USERS.find(x=>x.rol==='seremi'&&x.seremiId===s.id);return{'SEREMI':s.nombre,'Seremi/a':u?(u.cargo+' '+u.nombre):'—','Visitas':s.visitas,'Personas/Eventos':s.contactos,'Prensa':s.prensa,'Proyectos':s.proyectos,'Nudos':s.nudos.length,'Comunas':s.comunas.join(', '),'Período':'Febrero 2026'};}));
   ws1['!cols']=[{wch:30},{wch:22},{wch:9},{wch:15},{wch:9},{wch:11},{wch:9},{wch:40},{wch:14}];XLSX.utils.book_append_sheet(wb,ws1,'Resumen General');
   const ws2=XLSX.utils.json_to_sheet(data.flatMap(s=>s.descripProyectos.map(p=>({'SEREMI':s.nombre,'Proyecto':p.title,'Meta':p.meta,'Estado':p.estado}))));
   ws2['!cols']=[{wch:30},{wch:45},{wch:12},{wch:15}];XLSX.utils.book_append_sheet(wb,ws2,'Proyectos');
@@ -1321,11 +1819,191 @@ function buildWorkbook(data){
   ws6['!cols']=[{wch:30},{wch:60},{wch:12}];XLSX.utils.book_append_sheet(wb,ws6,'Temas Propuestos');
   return wb;
 }
-function exportAllExcel(){const f=activeFilter==='all'?SD:SD.filter(s=>s.sector===activeFilter);XLSX.writeFile(buildWorkbook(f),'Reporte_SEREMIs_Maule_Feb2025.xlsx');showToast('⬇ Excel exportado (6 hojas)');}
+function exportAllExcel(){const f=activeFilter==='all'?SD:SD.filter(s=>s.sector===activeFilter);XLSX.writeFile(buildWorkbook(f),'Reporte_SEREMIs_Maule_Feb2026.xlsx');showToast('⬇ Excel exportado (6 hojas)');}
 function exportSingleExcel(){if(!currentDetailId)return;exportSingleExcelById(currentDetailId,null);}
-function exportSingleExcelById(id,e){e&&e.stopPropagation();const s=SD.find(x=>x.id===id);if(!s)return;XLSX.writeFile(buildWorkbook([s]),`Informe_${s.nombre.replace(/[\s\/]+/g,'_')}_Feb2025.xlsx`);showToast('⬇ Excel generado');}
-function exportPrensaExcel(){const all=SD.flatMap(s=>(s.prensaItems||[]).map(p=>({'SEREMI':s.nombre,'Titular':p.titular,'Medio':p.medio,'Fecha':fmtDate(p.fecha),'Tono':p.tono==='pos'?'Positivo':p.tono==='neg'?'Negativo':'Neutro'})));const wb=XLSX.utils.book_new();const ws=XLSX.utils.json_to_sheet(all);ws['!cols']=[{wch:30},{wch:70},{wch:25},{wch:12},{wch:12}];XLSX.utils.book_append_sheet(wb,ws,'Prensa');XLSX.writeFile(wb,'Prensa_SEREMIs_Maule_Feb2025.xlsx');showToast('⬇ Excel Prensa');}
-function exportAgendaExcel(){const all=SD.flatMap(s=>(s.agenda||[]).map(a=>({'SEREMI':s.nombre,'Fecha':fmtDate(a.fecha),'Hito':a.texto,'Categoría':a.cat})));all.sort((a,b)=>a['Fecha'].localeCompare(b['Fecha']));const wb=XLSX.utils.book_new();const ws=XLSX.utils.json_to_sheet(all);ws['!cols']=[{wch:30},{wch:14},{wch:60},{wch:20}];XLSX.utils.book_append_sheet(wb,ws,'Agenda');XLSX.writeFile(wb,'Agenda_SEREMIs_Maule_Feb2025.xlsx');showToast('⬇ Excel Agenda');}
+function exportSingleExcelById(id,e){e&&e.stopPropagation();const s=SD.find(x=>x.id===id);if(!s)return;XLSX.writeFile(buildWorkbook([s]),`Informe_${s.nombre.replace(/[\s\/]+/g,'_')}_Feb2026.xlsx`);showToast('⬇ Excel generado');}
+function exportPrensaExcel(){const all=SD.flatMap(s=>(s.prensaItems||[]).map(p=>({'SEREMI':s.nombre,'Titular':p.titular,'Medio':p.medio,'Fecha':fmtDate(p.fecha),'Tono':p.tono==='pos'?'Positivo':p.tono==='neg'?'Negativo':'Neutro'})));const wb=XLSX.utils.book_new();const ws=XLSX.utils.json_to_sheet(all);ws['!cols']=[{wch:30},{wch:70},{wch:25},{wch:12},{wch:12}];XLSX.utils.book_append_sheet(wb,ws,'Prensa');XLSX.writeFile(wb,'Prensa_SEREMIs_Maule_Feb2026.xlsx');showToast('⬇ Excel Prensa');}
+function exportAgendaExcel(){const all=SD.flatMap(s=>(s.agenda||[]).map(a=>({'SEREMI':s.nombre,'Fecha':fmtDate(a.fecha),'Hito':a.texto,'Categoría':a.cat})));all.sort((a,b)=>a['Fecha'].localeCompare(b['Fecha']));const wb=XLSX.utils.book_new();const ws=XLSX.utils.json_to_sheet(all);ws['!cols']=[{wch:30},{wch:14},{wch:60},{wch:20}];XLSX.utils.book_append_sheet(wb,ws,'Agenda');XLSX.writeFile(wb,'Agenda_SEREMIs_Maule_Feb2026.xlsx');showToast('⬇ Excel Agenda');}
+
+
+// ══════════════════════════════════════════════════════
+//  MÓDULO CONTRATACIONES
+// ══════════════════════════════════════════════════════
+let contrats = [
+  {id:1,seremiId:'salud',nombre:'María José Contreras',rut:'15.234.567-8',cargo:'Profesional Sectorial',grado:'Grado 10',tipo:'Honorarios',inicio:'2026-03-01',termino:'2026-12-31',monto:'1850000',financ:'Presupuesto SEREMI',just:'Refuerzo equipo epidemiológico para campaña invierno regional.',estado:'Pendiente',vbQuien:'',vbFecha:'',creadoPor:'salud',creadoEn:'2026-02-18'},
+  {id:2,seremiId:'educacion',nombre:'Carlos Fuentes Riquelme',rut:'12.876.543-2',cargo:'Analista de Datos',grado:'Grado 12',tipo:'Contrata',inicio:'2026-03-15',termino:'2026-12-31',monto:'1450000',financ:'Programa sectorial',just:'Apoyo al Sistema de Información Escolar regional (SIGE).',estado:'Aprobada',vbQuien:'Administrador Regional',vbFecha:'2026-02-17',creadoPor:'educacion',creadoEn:'2026-02-10'},
+  {id:3,seremiId:'obras',nombre:'Sofía Espinoza Vera',rut:'16.123.456-7',cargo:'Ingeniero Vial',grado:'Grado 9',tipo:'Honorarios',inicio:'2026-04-01',termino:'2026-10-31',monto:'2100000',financ:'Transferencia GORE',just:'Supervisión obras puente Río Claro sector Talca.',estado:'Aprobada',vbQuien:'Administrador Regional',vbFecha:'2026-02-20',creadoPor:'obras',creadoEn:'2026-02-14'},
+  {id:4,seremiId:'vivienda',nombre:'Lorena Tapia Muñoz',rut:'14.987.654-3',cargo:'Arquitecta Revisora',grado:'Grado 8',tipo:'Contrata',inicio:'2026-03-01',termino:'2027-02-28',monto:'1720000',financ:'Presupuesto SEREMI',just:'Revisión permisos y proyectos DS19 para sector rural.',estado:'Pendiente',vbQuien:'',vbFecha:'',creadoPor:'vivienda',creadoEn:'2026-02-21'},
+  {id:5,seremiId:'medioambiente',nombre:'Rodrigo Castro Ibáñez',rut:'17.345.678-4',cargo:'Inspector Ambiental',grado:'Grado 11',tipo:'Honorarios',inicio:'2026-03-15',termino:'2026-09-15',monto:'1350000',financ:'Presupuesto SEREMI',just:'Fiscalización norma SO2 cuenca Río Maule.',estado:'Pendiente',vbQuien:'',vbFecha:'',creadoPor:'medioambiente',creadoEn:'2026-02-22'},
+  {id:6,seremiId:'agricultura',nombre:'Camila Rojas Figueroa',rut:'13.654.321-K',cargo:'Técnico Agrícola',grado:'Nivel 2',tipo:'Honorarios',inicio:'2026-03-01',termino:'2026-06-30',monto:'980000',financ:'Programa sectorial',just:'Apoyo programa emergencia hídrica zona secana interior.',estado:'Aprobada',vbQuien:'Administrador Regional',vbFecha:'2026-02-19',creadoPor:'agricultura',creadoEn:'2026-02-12'},
+];
+let cNextId=7, cFiltro='todos', cDetalleId=null;
+
+const CDIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const CMESES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+function cFmtFecha(iso){if(!iso)return '—';const[y,m,d]=iso.split('-').map(Number);const dt=new Date(y,m-1,d);return `${CDIAS[dt.getDay()]} ${d} ${CMESES[m-1]} ${y}`;}
+function cFmtCorta(iso){if(!iso)return '—';const[y,m,d]=iso.split('-').map(Number);return `${d} ${CMESES[m-1]} ${y}`;}
+function cFmtMonto(m){if(!m)return '—';const n=parseInt(String(m).replace(/\D/g,''));return isNaN(n)?m:'$'+n.toLocaleString('es-CL');}
+function cSeremiNombre(id){const s=SD.find(x=>x.id===id);return s?s.nombre.replace('SEREMI de ','').replace('SEREMI ',''):id;}
+
+function cUpdateBadge(){
+  const pend=contrats.filter(c=>c.estado==='Pendiente').length;
+  const b=document.getElementById('vbBadge');
+  if(b){b.style.display=pend>0?'inline':'none';b.textContent=pend;}
+}
+
+function cRenderTable(){
+  const q=(document.getElementById('cSearch')?.value||'').toLowerCase();
+  let data=[...contrats];
+  if(currentUser?.rol==='seremi') data=data.filter(c=>c.seremiId===currentUser.seremiId);
+  const base=[...data];
+  if(cFiltro!=='todos') data=data.filter(c=>c.estado===cFiltro);
+  if(q) data=data.filter(c=>c.nombre.toLowerCase().includes(q)||c.rut.toLowerCase().includes(q)||c.cargo.toLowerCase().includes(q));
+
+  document.getElementById('cStatTotal').textContent=base.length;
+  document.getElementById('cStatPend').textContent=base.filter(c=>c.estado==='Pendiente').length;
+  document.getElementById('cStatApro').textContent=base.filter(c=>c.estado==='Aprobada').length;
+  document.getElementById('cTableCount').textContent=`${data.length} registro${data.length!==1?'s':''}`;
+  cUpdateBadge();
+
+  const tbody=document.getElementById('cTbody');
+  if(!data.length){
+    tbody.innerHTML=`<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text3)">Sin solicitudes${cFiltro!=='todos'?' con estado "'+cFiltro+'"':''}</td></tr>`;
+    return;
+  }
+  const esAdmin=currentUser?.rol==='admin';
+  tbody.innerHTML=data.map(c=>{
+    const pend=c.estado==='Pendiente';
+    const periodo=c.inicio&&c.termino?cFmtCorta(c.inicio)+' → '+cFmtCorta(c.termino):'—';
+    const acciones=esAdmin&&pend
+      ?`<div style="display:flex;gap:5px"><button class="btn-sm" onclick="cAbrirDetalle(${c.id},event)">👁 Ver</button><button class="btn-sm primary" onclick="cVbRapido(${c.id},event)">✅ VB</button></div>`
+      :`<button class="btn-sm" onclick="cAbrirDetalle(${c.id},event)">👁 Ver detalle</button>`;
+    return `<tr onclick="cAbrirDetalle(${c.id},event)">
+      <td style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3)">#${c.id}</td>
+      <td><div style="font-weight:600;font-size:12px;color:var(--text)">${c.nombre}</div><div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3)">${c.rut}</div></td>
+      <td><div style="font-size:11px;color:var(--text)">${c.cargo}</div><div style="font-size:10px;color:var(--text3)">${c.grado||''}</div></td>
+      <td><span style="background:var(--bg3);border:1px solid var(--border);padding:2px 9px;border-radius:5px;font-size:10px">${c.tipo}</span></td>
+      <td><span class="seremi-tag">${cSeremiNombre(c.seremiId)}</span></td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:10px;white-space:nowrap">${periodo}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent3)">${cFmtMonto(c.monto)}</td>
+      <td><span class="cbadge ${pend?'cpend':'capro'}">${pend?'Pendiente VB':'Aprobada'}</span></td>
+      <td onclick="event.stopPropagation()">${acciones}</td>
+    </tr>`;
+  }).join('');
+}
+
+function cFilterBy(el){
+  document.querySelectorAll('#cFilterChips .f-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active'); cFiltro=el.dataset.f; cRenderTable();
+}
+
+function openModalNueva(){
+  const esAdmin=currentUser?.rol==='admin';
+  const sf=document.getElementById('cAdminSeremiField');
+  sf.style.display=esAdmin?'block':'none';
+  if(esAdmin){
+    const sel=document.getElementById('cFSeremi');
+    sel.innerHTML='<option value="">Seleccionar SEREMI...</option>';
+    SD.forEach(s=>sel.innerHTML+=`<option value="${s.id}">${s.nombre}</option>`);
+  }
+  ['cFNombre','cFRut','cFCargo','cFGrado','cFInicio','cFTermino','cFMonto','cFJust'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('overlayNueva').classList.add('open');
+}
+
+function cGuardar(){
+  const esAdmin=currentUser?.rol==='admin';
+  const seremiId=esAdmin?document.getElementById('cFSeremi').value:currentUser?.seremiId;
+  const nombre=document.getElementById('cFNombre').value.trim();
+  const rut=document.getElementById('cFRut').value.trim();
+  const cargo=document.getElementById('cFCargo').value.trim();
+  const inicio=document.getElementById('cFInicio').value;
+  const termino=document.getElementById('cFTermino').value;
+  const monto=document.getElementById('cFMonto').value.trim();
+  const just=document.getElementById('cFJust').value.trim();
+  if(esAdmin&&!seremiId){alert('Selecciona una SEREMI');return;}
+  if(!nombre){alert('Ingresa el nombre');return;}
+  if(!rut){alert('Ingresa el RUT');return;}
+  if(!cargo){alert('Ingresa el cargo');return;}
+  if(!inicio||!termino){alert('Ingresa fechas inicio y término');return;}
+  if(!monto){alert('Ingresa el monto mensual');return;}
+  if(!just){alert('Ingresa la justificación');return;}
+  contrats.push({id:cNextId++,seremiId,nombre,rut,cargo,
+    grado:document.getElementById('cFGrado').value.trim(),
+    tipo:document.getElementById('cFTipo').value,inicio,termino,monto,
+    financ:document.getElementById('cFFinanc').value,just,
+    estado:'Pendiente',vbQuien:'',vbFecha:'',
+    creadoPor:currentUser?.nombre,creadoEn:new Date().toISOString().slice(0,10)});
+  closeModal('overlayNueva');
+  cRenderTable();
+  showToast('📤 Solicitud enviada — Pendiente de VB del Administrador','#2ec4a5');
+}
+
+function cAbrirDetalle(id,e){
+  if(e)e.stopPropagation();
+  const c=contrats.find(x=>x.id===id);if(!c)return;
+  cDetalleId=id;
+  document.getElementById('cDetNombre').textContent=c.nombre;
+  document.getElementById('cDetSub').textContent=`${c.cargo}${c.grado?' · '+c.grado:''} · ${c.tipo} · ${cSeremiNombre(c.seremiId)}`;
+  const pend=c.estado==='Pendiente';
+  document.getElementById('cDetBadge').innerHTML=`<span class="cbadge ${pend?'cpend':'capro'}">${pend?'Pendiente VB':'Aprobada'}</span>`;
+  document.getElementById('cDetFields').innerHTML=`
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:11px 15px"><div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:3px">RUT</div><div style="font-size:12px;color:var(--text);font-family:'JetBrains Mono',monospace">${c.rut}</div></div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:11px 15px"><div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:3px">Tipo de contrato</div><div style="font-size:12px;color:var(--text)">${c.tipo}</div></div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:11px 15px"><div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:3px">Fecha inicio</div><div style="font-size:12px;color:var(--text)">${cFmtFecha(c.inicio)}</div></div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:11px 15px"><div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:3px">Fecha término</div><div style="font-size:12px;color:var(--text)">${cFmtFecha(c.termino)}</div></div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:11px 15px"><div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:3px">Monto mensual</div><div style="font-size:16px;color:var(--accent3);font-family:'JetBrains Mono',monospace">${cFmtMonto(c.monto)}</div></div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:11px 15px"><div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:3px">Financiamiento</div><div style="font-size:12px;color:var(--text)">${c.financ||'—'}</div></div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:11px 15px;grid-column:1/-1"><div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:3px">Justificación</div><div style="font-size:11px;color:var(--text2);line-height:1.65">${c.just||'—'}</div></div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:11px 15px"><div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:3px">Solicitado por</div><div style="font-size:12px;color:var(--text)">${c.creadoPor}</div></div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:11px 15px"><div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:3px">Fecha solicitud</div><div style="font-size:12px;color:var(--text)">${cFmtFecha(c.creadoEn)}</div></div>
+  `;
+  document.getElementById('cDetVbSeremiDesc').textContent=`${cSeremiNombre(c.seremiId)} · ${c.creadoPor}`;
+  document.getElementById('cDetVbSeremiDate').textContent=cFmtFecha(c.creadoEn);
+  const dot=document.getElementById('cDetVbAdminDot');
+  const desc=document.getElementById('cDetVbAdminDesc');
+  const date=document.getElementById('cDetVbAdminDate');
+  if(!pend){
+    dot.style.cssText='width:34px;height:34px;border-radius:50%;border:2px solid var(--accent3);background:rgba(46,196,165,.12);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0';
+    dot.textContent='✅';
+    desc.textContent=c.vbQuien||'Administrador Regional';
+    date.textContent=cFmtFecha(c.vbFecha); date.style.color='var(--accent3)';
+  } else {
+    dot.style.cssText='width:34px;height:34px;border-radius:50%;border:2px solid var(--border);background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0';
+    dot.textContent='⏳';
+    desc.textContent='Pendiente de Visto Bueno';
+    date.textContent='—'; date.style.color='var(--text3)';
+  }
+  document.getElementById('cVbActionBox').style.display=
+    currentUser?.rol==='admin'&&pend?'block':'none';
+  document.getElementById('overlayDetalle').classList.add('open');
+}
+
+function cDarVB(){
+  const c=contrats.find(x=>x.id===cDetalleId);if(!c)return;
+  c.estado='Aprobada';
+  c.vbQuien=currentUser?.nombre||'Administrador Regional';
+  c.vbFecha=new Date().toISOString().slice(0,10);
+  closeModal('overlayDetalle');
+  cRenderTable();
+  showToast('✅ Visto Bueno otorgado — Contratación aprobada','#2ec4a5');
+}
+function cVbRapido(id,e){if(e)e.stopPropagation();cDetalleId=id;cDarVB();}
+
+function outsideClose(e,id){if(e.target===document.getElementById(id))closeModal(id);}
+
+function exportContratExcel(){
+  let data=[...contrats];
+  if(currentUser?.rol==='seremi')data=data.filter(c=>c.seremiId===currentUser.seremiId);
+  const rows=data.map(c=>({'#':c.id,'Nombre':c.nombre,'RUT':c.rut,'Cargo':c.cargo,'Grado':c.grado||'','Tipo':c.tipo,'SEREMI':cSeremiNombre(c.seremiId),'Fecha inicio':c.inicio,'Fecha término':c.termino,'Monto mensual':cFmtMonto(c.monto),'Financiamiento':c.financ,'Justificación':c.just,'Estado':c.estado,'VB por':c.vbQuien||'—','Fecha VB':c.vbFecha?cFmtFecha(c.vbFecha):'—','Solicitado por':c.creadoPor,'Fecha solicitud':cFmtFecha(c.creadoEn)}));
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.json_to_sheet(rows);
+  ws['!cols']=[{wch:4},{wch:28},{wch:14},{wch:28},{wch:10},{wch:14},{wch:22},{wch:13},{wch:13},{wch:15},{wch:18},{wch:50},{wch:12},{wch:24},{wch:14},{wch:22},{wch:14}];
+  XLSX.utils.book_append_sheet(wb,ws,'Contrataciones');
+  XLSX.writeFile(wb,'Contrataciones_SEREMIs_Maule.xlsx');
+  showToast('⬇ Excel Contrataciones exportado','#2ec4a5');
+}
+// FIN MÓDULO CONTRATACIONES
+
 </script>
 </body>
 </html>
